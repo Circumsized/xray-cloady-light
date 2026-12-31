@@ -11,10 +11,11 @@ UUID="${XRAY_UUID:?XRAY_UUID env var is required}"
 WS_PATH="${WS_PATH:?WS_PATH env var is required}"
 DOMAIN="${DOMAIN:?DOMAIN env var is required}"
 PORT="${PORT:-3000}"
+NODE_NAME="${NODE_NAME:-🇺🇸 美国-西雅图-机房}"
 mkdir -p /etc/xray /etc/caddy /www/cgi-bin
 
 # Full Clash config (rules + groups + DNS) with the live node values.
-sed -e "s|__UUID__|${UUID}|g" -e "s|__DOMAIN__|${DOMAIN}|g" -e "s|__WS_PATH__|${WS_PATH}|g" \
+sed -e "s|__UUID__|${UUID}|g" -e "s|__DOMAIN__|${DOMAIN}|g" -e "s|__WS_PATH__|${WS_PATH}|g" -e "s|🇺🇸 美国-西雅图-机房|${NODE_NAME}|g" \
   /clash-template.yaml > /www/clash.yaml
 
 # Subscription endpoint: full config + live traffic counters.
@@ -38,16 +39,16 @@ chmod +x /www/cgi-bin/sub
 # Caddy: front door on $PORT.
 cat > /etc/caddy/Caddyfile <<EOF
 {
-    admin off
+  admin off
 }
 :${PORT} {
-    handle /sub {
-        rewrite * /cgi-bin/sub
-        reverse_proxy 127.0.0.1:8080
-    }
-    handle {
-        reverse_proxy 127.0.0.1:10000
-    }
+  handle /sub {
+    rewrite * /cgi-bin/sub
+    reverse_proxy 127.0.0.1:8080
+  }
+  handle {
+    reverse_proxy 127.0.0.1:10000
+  }
 }
 EOF
 
